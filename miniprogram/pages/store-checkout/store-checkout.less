@@ -1,0 +1,140 @@
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #fdfcf8;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+.checkout {
+  padding: 24rpx 24rpx calc(156rpx + env(safe-area-inset-bottom));
+}
+
+.checkout-card {
+  margin-bottom: 20rpx;
+  padding: 28rpx;
+  background: #fefefa;
+  border: 1rpx solid rgba(222, 216, 207, 0.72);
+  border-radius: 28rpx;
+}
+
+.checkout-card__title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2c2c24;
+}
+
+.checkout-card__desc {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #7f7c72;
+  line-height: 1.55;
+}
+
+.checkout-list {
+  margin-top: 18rpx;
+}
+
+.checkout-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid rgba(222, 216, 207, 0.5);
+}
+
+.checkout-item:last-child {
+  border-bottom: 0;
+}
+
+.checkout-item__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.checkout-item__name {
+  display: block;
+  font-size: 26rpx;
+  color: #2c2c24;
+  font-weight: 600;
+}
+
+.checkout-item__meta {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #8a877d;
+}
+
+.checkout-item__amount {
+  margin-left: 16rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #c18c5d;
+}
+
+.checkout-empty {
+  margin-top: 18rpx;
+  font-size: 24rpx;
+  color: #8a877d;
+}
+
+.checkout-amount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18rpx;
+  font-size: 24rpx;
+  color: #5b5b52;
+}
+
+.checkout-amount--total {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2c2c24;
+}
+
+.checkout-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: rgba(253, 252, 248, 0.98);
+  border-top: 1rpx solid rgba(222, 216, 207, 0.72);
+}
+
+.checkout-bar__main {
+  display: flex;
+  flex-direction: column;
+}
+
+.checkout-bar__count {
+  font-size: 22rpx;
+  color: #7f7c72;
+}
+
+.checkout-bar__amount {
+  margin-top: 6rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #2c2c24;
+}
+
+.checkout-bar__btn {
+  padding: 18rpx 30rpx;
+  border-radius: 999rpx;
+  background: #5d7052;
+  color: #f3f4f1;
+  font-size: 26rpx;
+  font-weight: 600;
+}

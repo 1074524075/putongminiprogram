@@ -1,0 +1,380 @@
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+.home {
+  position: relative;
+  min-height: 100%;
+  padding: 32rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.home__blob {
+  position: absolute;
+  width: 320rpx;
+  height: 320rpx;
+  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  opacity: 0.12;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.home__blob--1 {
+  top: -80rpx;
+  right: -60rpx;
+  background: #5d7052;
+}
+
+.home__blob--2 {
+  bottom: 120rpx;
+  left: -100rpx;
+  background: #c18c5d;
+  border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+}
+
+.home-loc {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  padding: 4rpx 0;
+  color: #5f6758;
+}
+
+.home-loc--hover {
+  opacity: 0.78;
+}
+
+.home-loc__pin {
+  width: 28rpx;
+  height: 28rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.home-loc__pin-ring {
+  position: absolute;
+  inset: 4rpx;
+  border: 3rpx solid #5d7052;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.home-loc__pin-cross {
+  position: absolute;
+  background: #5d7052;
+  border-radius: 999rpx;
+}
+
+.home-loc__pin-cross--h {
+  left: 0;
+  top: 12rpx;
+  width: 28rpx;
+  height: 3rpx;
+}
+
+.home-loc__pin-cross--v {
+  top: 0;
+  left: 12rpx;
+  width: 3rpx;
+  height: 28rpx;
+}
+
+.home-loc__pin-core {
+  position: absolute;
+  top: 10rpx;
+  left: 10rpx;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: #5d7052;
+}
+
+.home-loc__label {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: #78786c;
+  margin-right: 10rpx;
+}
+
+.home-loc__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #2c2c24;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-loc__edit {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 24rpx;
+  color: #5d7052;
+  font-weight: 600;
+}
+
+.home__header {
+  position: relative;
+  z-index: 1;
+  margin-top: 0;
+  margin-bottom: 32rpx;
+}
+
+.home__topbar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 8rpx;
+}
+
+.home-profile-link {
+  flex-shrink: 0;
+  padding: 10rpx 18rpx;
+  border: 1rpx solid rgba(93, 112, 82, 0.22);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.home-profile-link__text {
+  display: block;
+  font-size: 24rpx;
+  color: #4c5c45;
+  font-weight: 600;
+}
+
+.home__title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #2c2c24;
+  letter-spacing: 2rpx;
+}
+
+.home__subtitle {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #78786c;
+  line-height: 1.5;
+}
+
+/* 顶部广告轮播 */
+.home-swiper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 260rpx;
+  margin-bottom: 28rpx;
+  border-radius: 28rpx;
+  overflow: hidden;
+  box-shadow: 0 10rpx 36rpx -12rpx rgba(93, 112, 82, 0.22);
+}
+
+.home-swiper__item {
+  border-radius: 28rpx;
+  overflow: hidden;
+}
+
+.home-swiper__slide {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 36rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 28rpx;
+}
+
+.home-swiper__tag {
+  align-self: flex-start;
+  font-size: 22rpx;
+  color: rgba(243, 244, 241, 0.95);
+  background: rgba(0, 0, 0, 0.15);
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  margin-bottom: 16rpx;
+}
+
+.home-swiper__title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #f3f4f1;
+  letter-spacing: 1rpx;
+}
+
+.home-swiper__sub {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: rgba(243, 244, 241, 0.88);
+  line-height: 1.45;
+}
+
+/* 中间左右两个入口 */
+.home__cards {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 20rpx;
+  margin-bottom: 36rpx;
+}
+
+.home-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  justify-content: center;
+  min-height: 176rpx;
+  padding: 30rpx 28rpx 34rpx;
+  background: #fefefa;
+  border: 1rpx solid rgba(222, 216, 207, 0.65);
+  border-radius: 32rpx;
+  box-shadow: 0 8rpx 28rpx -8rpx rgba(93, 112, 82, 0.16);
+}
+
+.home-card--hover {
+  transform: translateY(-4rpx);
+  box-shadow: 0 14rpx 36rpx -10rpx rgba(93, 112, 82, 0.22);
+}
+
+.home-card--buy {
+  border-radius: 36rpx 28rpx 32rpx 36rpx;
+}
+
+.home-card--errand {
+  border-radius: 28rpx 36rpx 36rpx 32rpx;
+}
+
+.home-card__name {
+  display: block;
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #2c2c24;
+  letter-spacing: 1rpx;
+}
+
+.home-card__desc {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  color: #78786c;
+  line-height: 1.4;
+}
+
+/* 精选推荐横向滑动 */
+.home-featured {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 28rpx;
+}
+
+.home-featured__head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+  padding: 0 4rpx;
+}
+
+.home-featured__title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #2c2c24;
+}
+
+.home-featured__more {
+  font-size: 24rpx;
+  color: #5d7052;
+}
+
+.home-featured__scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.home-featured__inner {
+  display: inline-flex;
+  flex-direction: row;
+  gap: 20rpx;
+  padding: 4rpx 4rpx 12rpx;
+}
+
+.feat-card {
+  display: inline-flex;
+  flex-direction: column;
+  width: 220rpx;
+  vertical-align: top;
+  background: #fefefa;
+  border: 1rpx solid rgba(222, 216, 207, 0.65);
+  border-radius: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 6rpx 20rpx -8rpx rgba(93, 112, 82, 0.12);
+}
+
+.feat-card--hover {
+  transform: translateY(-3rpx);
+  box-shadow: 0 10rpx 28rpx -8rpx rgba(193, 140, 93, 0.18);
+}
+
+.feat-card__cover {
+  height: 140rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feat-card__emoji {
+  font-size: 56rpx;
+}
+
+.feat-card__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  padding: 16rpx 16rpx 0;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #2c2c24;
+  line-height: 1.35;
+  min-height: 88rpx;
+  box-sizing: border-box;
+}
+
+.feat-card__price {
+  display: block;
+  padding: 8rpx 16rpx 0;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #c18c5d;
+}
+
+.feat-card__tag {
+  display: inline-block;
+  margin: 10rpx 16rpx 16rpx;
+  font-size: 20rpx;
+  color: #5d7052;
+  background: rgba(93, 112, 82, 0.1);
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  align-self: flex-start;
+}

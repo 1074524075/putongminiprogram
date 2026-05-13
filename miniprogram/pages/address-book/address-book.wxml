@@ -1,0 +1,32 @@
+<navigation-bar title="地址管理" back="{{true}}" color="#2C2C24" background="#FDFCF8"></navigation-bar>
+<scroll-view class="scrollarea" scroll-y show-scrollbar="{{false}}">
+  <view class="addr-list-page">
+    <view class="addr-list-head">
+      <text class="addr-list-head__title">收货地址</text>
+      <view class="addr-list-head__btn" bindtap="goCreate">新增地址</view>
+    </view>
+
+    <view wx:if="{{items.length > 0}}" class="addr-list">
+      <view wx:for="{{items}}" wx:key="id" class="addr-card">
+        <view class="addr-card__top">
+          <view class="addr-card__meta">
+            <text class="addr-card__name">{{item.contactName}}</text>
+            <text class="addr-card__phone">{{item.phone}}</text>
+          </view>
+          <text wx:if="{{item.isDefault}}" class="addr-card__default">默认</text>
+        </view>
+        <text class="addr-card__detail">{{item.region}} {{item.detail}}</text>
+        <text class="addr-card__tag">{{item.tag}}</text>
+        <view class="addr-card__actions">
+          <view class="addr-card__action" data-id="{{item.id}}" bindtap="goEdit">编辑</view>
+          <view wx:if="{{!item.isDefault}}" class="addr-card__action" data-id="{{item.id}}" bindtap="onSetDefault">设为默认</view>
+          <view class="addr-card__action addr-card__action--danger" data-id="{{item.id}}" bindtap="onDelete">删除</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="addr-empty">
+      <text class="addr-empty__text">还没有地址，先新增一条吧</text>
+    </view>
+  </view>
+</scroll-view>

@@ -1,0 +1,118 @@
+<navigation-bar title="帮买" back="{{true}}" color="#2C2C24" background="#FDFCF8"></navigation-bar>
+<view class="store-page">
+  <view class="store-head">
+    <text class="store-head__title">邻里帮买</text>
+    <text class="store-head__intro">左侧切换分类，右侧连续浏览商品模板，后续可直接替换成真实商品。</text>
+  </view>
+
+  <view class="store-tools">
+    <input
+      class="store-search"
+      placeholder="搜索商品名、规格或说明"
+      value="{{searchKeyword}}"
+      bindinput="onSearchInput"
+    />
+    <scroll-view class="store-filters" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="store-filters__inner">
+        <view
+          wx:for="{{filters}}"
+          wx:key="id"
+          class="store-filter {{activeFilter === item.id ? 'store-filter--active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onFilterTap"
+        >
+          {{item.name}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="store-shell">
+    <scroll-view
+      class="store-cats"
+      scroll-y
+      enhanced
+      show-scrollbar="{{false}}"
+      scroll-into-view="{{catScrollIntoView}}"
+    >
+      <view
+        wx:for="{{categories}}"
+        wx:key="id"
+        id="cat-{{item.id}}"
+        class="store-cat {{activeCatId === item.id ? 'store-cat--active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onCatTap"
+      >
+        <text class="store-cat__name">{{item.name}}</text>
+        <text class="store-cat__hint">{{item.hint}}</text>
+      </view>
+    </scroll-view>
+
+    <scroll-view
+      class="store-goods"
+      scroll-y
+      enhanced
+      show-scrollbar="{{false}}"
+      scroll-into-view="{{scrollIntoView}}"
+      bindscroll="onGoodsScroll"
+    >
+      <view class="store-goods__inner">
+        <view
+          wx:for="{{sections}}"
+          wx:key="id"
+          id="{{item.anchor}}"
+          class="goods-section"
+        >
+          <view class="goods-section__head">
+            <text class="goods-section__title">{{item.name}}</text>
+            <text class="goods-section__desc">{{item.desc}}</text>
+          </view>
+
+          <view class="goods-list">
+            <view wx:for="{{item.goods}}" wx:key="id" wx:for-item="good" class="goods-card">
+              <view class="goods-card__cover" style="background: {{good.cover}};">
+                <text class="goods-card__badge">{{good.badge}}</text>
+              </view>
+              <view class="goods-card__body">
+                <text class="goods-card__name">{{good.name}}</text>
+                <text class="goods-card__meta">{{good.spec}}</text>
+                <text class="goods-card__sub">{{good.desc}}</text>
+                <view class="goods-card__row">
+                  <text class="goods-card__price">{{good.price}}</text>
+                  <view class="goods-card__actions">
+                    <button
+                      wx:if="{{!good.count}}"
+                      class="goods-card__btn"
+                      size="mini"
+                      data-id="{{good.id}}"
+                      bindtap="onAddCart"
+                    >
+                      加入清单
+                    </button>
+                    <view wx:else class="goods-stepper">
+                      <view class="goods-stepper__btn" data-id="{{good.id}}" bindtap="onDecrease">-</view>
+                      <text class="goods-stepper__count">{{good.count}}</text>
+                      <view class="goods-stepper__btn" data-id="{{good.id}}" bindtap="onIncrease">+</view>
+                    </view>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{sections.length === 0}}" class="store-empty">当前筛选条件下暂无商品</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="cart-bar {{totalCount > 0 ? 'cart-bar--active' : ''}}">
+    <view class="cart-bar__main">
+      <text class="cart-bar__title">已选 {{totalCount}} 件</text>
+      <text class="cart-bar__sub">{{cartPreview}}</text>
+    </view>
+    <view class="cart-bar__side">
+      <text class="cart-bar__amount">¥{{totalAmount}}</text>
+      <view class="cart-bar__cta" bindtap="goCheckout">去结算</view>
+    </view>
+  </view>
+</view>

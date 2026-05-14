@@ -8,6 +8,13 @@ const DEV_USER_OPENID = 'dev_putong_user'
 export class OrdersService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private isUuid(value?: string | null) {
+    if (!value) {
+      return false
+    }
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+  }
+
   private async resolveUserId(userId?: string) {
     if (userId?.trim()) {
       return userId.trim()
@@ -181,10 +188,10 @@ export class OrdersService {
         await tx.order_items.create({
           data: {
             order_id: order.id,
-            product_id: item.productId.startsWith('fallback-') ? null : item.productId,
-            sku_id: item.skuId,
+            product_id: this.isUuid(item.productId) ? item.productId : null,
+            sku_id: this.isUuid(item.skuId) ? item.skuId : null,
             product_name: item.productName,
-            sku_name: item.skuName,
+            sku_name: item.skuName || '默认规格',
             unit_price: item.unitPrice,
             quantity: item.quantity,
             total_amount: item.totalAmount,
@@ -198,7 +205,7 @@ export class OrdersService {
           from_status: null,
           to_status: status,
           operator_type: 'user',
-          operator_id: resolvedUserId,
+          operator_id: this.isUuid(resolvedUserId) ? resolvedUserId : null,
           remark: '用户提交帮买订单',
         },
       })

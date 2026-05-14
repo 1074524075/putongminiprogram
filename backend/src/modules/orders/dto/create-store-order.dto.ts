@@ -3,9 +3,11 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
+  IsInt,
   IsOptional,
   IsString,
   Length,
+  Min,
   ValidateNested,
 } from 'class-validator'
 
@@ -23,8 +25,9 @@ class CreateStoreOrderItemDto {
   @Length(1, 120)
   productName!: string
 
+  @IsOptional()
   @IsString()
-  @Length(1, 120)
+  @Length(0, 120)
   skuName!: string
 
   @IsString()
@@ -32,6 +35,8 @@ class CreateStoreOrderItemDto {
   unitPrice!: string
 
   @Type(() => Number)
+  @IsInt()
+  @Min(1)
   quantity!: number
 }
 

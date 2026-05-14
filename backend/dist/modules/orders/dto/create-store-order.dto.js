@@ -31,8 +31,9 @@ __decorate([
     __metadata("design:type", String)
 ], CreateStoreOrderItemDto.prototype, "productName", void 0);
 __decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.Length)(1, 120),
+    (0, class_validator_1.Length)(0, 120),
     __metadata("design:type", String)
 ], CreateStoreOrderItemDto.prototype, "skuName", void 0);
 __decorate([
@@ -42,6 +43,8 @@ __decorate([
 ], CreateStoreOrderItemDto.prototype, "unitPrice", void 0);
 __decorate([
     (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsInt)(),
+    (0, class_validator_1.Min)(1),
     __metadata("design:type", Number)
 ], CreateStoreOrderItemDto.prototype, "quantity", void 0);
 class CreateStoreOrderDto {

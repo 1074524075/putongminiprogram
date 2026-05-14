@@ -1,7 +1,6 @@
 import {
   fetchStoreCatalog,
   readCartDraft,
-  type GoodsItem,
   type GoodsTag,
   type StoreSection as Section,
   writeCartDraft,
@@ -29,11 +28,8 @@ function cloneSections(sections: Section[]) {
 
 Page({
   data: {
-    categories: [] as Array<{ id: string; name: string; hint: string }>,
     sections: [] as Section[],
-    activeCatId: '',
-    scrollIntoView: '',
-    catScrollIntoView: '',
+    goods: [] as Array<Section['goods'][number]>,
     totalCount: 0,
     totalAmount: '0.00',
     cartPreview: '选中的商品会在这里汇总',
@@ -41,6 +37,8 @@ Page({
     activeFilter: 'all' as FilterId,
     filters: FILTERS,
     baseSections: [] as Section[],
+    currentCategoryName: '真实商品',
+    pageHint: '当前页面只展示已落库的真实商品数据',
   },
   async onLoad(options: Record<string, string>) {
     await this.loadCatalog(options)
@@ -49,14 +47,13 @@ Page({
     try {
       const catalog = await fetchStoreCatalog()
       const baseSections = cloneSections(catalog)
-      const firstId = baseSections[0]?.id || ''
-      sectionTops = this.buildSectionTops(baseSections)
+      const firstSection = baseSections[0] || null
       this.setData({
         baseSections,
-        categories: baseSections.map(({ id, name, hint }) => ({ id, name, hint })),
         sections: cloneSections(baseSections),
-        activeCatId: firstId,
-        catScrollIntoView: firstId ? `cat-${firstId}` : '',
+        goods: firstSection?.goods || [],
+        currentCategoryName: firstSection?.name || '真实商品',
+        pageHint: firstSection?.desc || '当前页面只展示已落库的真实商品数据',
       })
       this.restoreCartState()
 
@@ -70,9 +67,9 @@ Page({
         return
       }
       this.setData({
-        activeCatId: targetSection.id,
-        scrollIntoView: targetSection.anchor,
-        catScrollIntoView: `cat-${targetSection.id}`,
+        goods: targetSection.goods,
+        currentCategoryName: targetSection.name,
+        pageHint: targetSection.desc,
       })
     } catch (_) {
       wx.showToast({ title: '商品读取失败', icon: 'none' })
@@ -147,8 +144,10 @@ Page({
             .join(' · ')
         : '选中的商品会在这里汇总'
       this.persistCart(nextSections)
+      const currentSection = nextSections[0]
       this.setData({
         sections: nextSections,
+        goods: currentSection?.goods || [],
         totalCount,
         totalAmount: totalAmount.toFixed(2),
         cartPreview: selected.length > 2 ? `${cartPreview} 等 ${selected.length} 件商品` : cartPreview,
@@ -180,17 +179,12 @@ Page({
         }))
         .filter((section) => section.goods.length > 0)
 
-      const categories = nextSections.map(({ id, name, hint }) => ({ id, name, hint }))
-      const fallbackId = nextSections[0]?.id || ''
-      const activeCatId = categories.some((item) => item.id === this.data.activeCatId)
-        ? (this.data.activeCatId as string)
-        : fallbackId
-      sectionTops = this.buildSectionTops(nextSections)
+      const currentSection = nextSections[0] || null
       this.setData({
-        categories,
         sections: nextSections,
-        activeCatId,
-        catScrollIntoView: activeCatId ? `cat-${activeCatId}` : '',
+        goods: currentSection?.goods || [],
+        currentCategoryName: currentSection?.name || '真实商品',
+        pageHint: currentSection?.desc || '当前筛选条件下暂无真实商品',
       })
   },
   updateGoodsCount(id: string, delta: number) {
@@ -207,35 +201,6 @@ Page({
         }),
       }))
       this.syncCartState(nextSections)
-  },
-  onGoodsScroll(e: WechatMiniprogram.ScrollViewScroll) {
-      const scrollTop = e.detail.scrollTop
-      let currentId = this.data.activeCatId as string
-      for (const item of sectionTops) {
-        if (scrollTop + 24 >= item.top) {
-          currentId = item.id
-        } else {
-          break
-        }
-      }
-      if (currentId && currentId !== this.data.activeCatId) {
-        this.setData({
-          activeCatId: currentId,
-          catScrollIntoView: `cat-${currentId}`,
-        })
-      }
-  },
-  onCatTap(e: WechatMiniprogram.TouchEvent) {
-      const id = e.currentTarget.dataset.id as string
-      const targetSection = (this.data.sections as Section[]).find((item) => item.id === id)
-      if (!targetSection) {
-        return
-      }
-      this.setData({
-        activeCatId: targetSection.id,
-        scrollIntoView: targetSection.anchor,
-        catScrollIntoView: `cat-${targetSection.id}`,
-      })
   },
   onSearchInput(e: WechatMiniprogram.Input) {
       this.setData({ searchKeyword: e.detail.value })

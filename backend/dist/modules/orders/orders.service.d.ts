@@ -3,6 +3,7 @@ import { CreateStoreOrderDto } from './dto/create-store-order.dto';
 export declare class OrdersService {
     private readonly prisma;
     constructor(prisma: PrismaService);
+    private isUuid;
     private resolveUserId;
     private buildOrderNo;
     private formatOrder;

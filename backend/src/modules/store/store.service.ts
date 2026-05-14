@@ -22,51 +22,80 @@ type CatalogSection = {
   }>
 }
 
-const FALLBACK_CATALOG: CatalogSection[] = [
-  {
-    id: 'fresh',
-    name: '生鲜果蔬',
-    hint: '每日常买',
-    desc: '适合放水果、叶菜、菌菇、肉蛋等高频生鲜。',
-    anchor: 'section-fresh',
-    goods: [
-      { id: 'fallback-1', name: '本地小番茄', spec: '500g / 盒', desc: '适合作为首页推荐爆款位', price: '¥8.9', badge: '生鲜', cover: 'linear-gradient(135deg, #dce9d7 0%, #f3f1e8 100%)', tags: ['hot', 'regular'] },
-      { id: 'fallback-2', name: '鲜牛奶', spec: '950ml / 瓶', desc: '可替换为巴氏奶、酸奶等冷藏商品', price: '¥14.5', badge: '乳品', cover: 'linear-gradient(135deg, #efe6d8 0%, #f8f5ef 100%)', tags: ['regular'] },
-      { id: 'fallback-3', name: '土鸡蛋', spec: '10枚 / 盒', desc: '适合做早餐刚需商品模板', price: '¥16.8', badge: '禽蛋', cover: 'linear-gradient(135deg, #f2ebd7 0%, #faf6ef 100%)', tags: ['hot'] },
-      { id: 'fallback-4', name: '西兰花', spec: '1颗 / 约350g', desc: '蔬菜类模板，可继续扩充叶菜根茎类', price: '¥6.8', badge: '蔬菜', cover: 'linear-gradient(135deg, #dae8d6 0%, #f6f4ec 100%)', tags: ['promo'] },
-    ],
-  },
-  {
-    id: 'drinks',
-    name: '零食饮料',
-    hint: '下午茶',
-    desc: '适合做饮品、气泡水、坚果零食、方便速食专区。',
-    anchor: 'section-drinks',
-    goods: [
-      { id: 'fallback-8', name: '气泡水', spec: '6瓶 / 组', desc: '适合平台活动组合商品模板', price: '¥22', badge: '饮品', cover: 'linear-gradient(135deg, #dde7eb 0%, #f4f8f9 100%)', tags: ['promo'] },
-      { id: 'fallback-9', name: '混合坚果', spec: '400g / 袋', desc: '办公室和家庭常备零食模板', price: '¥28', badge: '零食', cover: 'linear-gradient(135deg, #e9dfd2 0%, #f7f2ea 100%)', tags: ['hot'] },
-      { id: 'fallback-10', name: '吐司面包', spec: '500g / 袋', desc: '可替换早餐烘焙类商品', price: '¥11.9', badge: '烘焙', cover: 'linear-gradient(135deg, #efe6d9 0%, #fbf6ef 100%)', tags: ['regular'] },
-    ],
-  },
-  {
-    id: 'daily',
-    name: '日用百货',
-    hint: '家庭刚需',
-    desc: '适合纸品、清洁、洗护、厨房用品等高频日用。',
-    anchor: 'section-daily',
-    goods: [
-      { id: 'fallback-12', name: '抽纸', spec: '3层 8包', desc: '家庭纸品标准模板', price: '¥19.9', badge: '纸品', cover: 'linear-gradient(135deg, #ece9e2 0%, #faf8f3 100%)', tags: ['hot'] },
-      { id: 'fallback-13', name: '洗衣液', spec: '2kg / 瓶', desc: '清洁洗护常见大件商品', price: '¥32', badge: '清洁', cover: 'linear-gradient(135deg, #dfe8e4 0%, #f5f8f6 100%)', tags: ['promo'] },
-      { id: 'fallback-14', name: '厨房垃圾袋', spec: '45只 / 卷', desc: '适合补充低客单价家庭用品', price: '¥8.5', badge: '家务', cover: 'linear-gradient(135deg, #e4e2da 0%, #f7f5ef 100%)', tags: ['regular'] },
-    ],
-  },
-]
-
 @Injectable()
 export class StoreService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private async ensureTestCatalog() {
+    const category = await this.prisma.product_categories.upsert({
+      where: {
+        id: '11111111-1111-4111-8111-111111111111',
+      },
+      update: {
+        name: '测试分类',
+        status: 'enabled',
+        sort_order: 1,
+      },
+      create: {
+        id: '11111111-1111-4111-8111-111111111111',
+        name: '测试分类',
+        status: 'enabled',
+        sort_order: 1,
+      },
+    })
+
+    const product = await this.prisma.products.upsert({
+      where: {
+        id: '22222222-2222-4222-8222-222222222222',
+      },
+      update: {
+        category_id: category.id,
+        name: '测试商品',
+        subtitle: '当前帮买页使用的真实测试商品',
+        description: '用于联调下单链路，确保 order_items.product_id 不为 null。',
+        unit: '件',
+        status: 'on_sale',
+        sort_order: 1,
+      },
+      create: {
+        id: '22222222-2222-4222-8222-222222222222',
+        category_id: category.id,
+        name: '测试商品',
+        subtitle: '当前帮买页使用的真实测试商品',
+        description: '用于联调下单链路，确保 order_items.product_id 不为 null。',
+        unit: '件',
+        status: 'on_sale',
+        sort_order: 1,
+      },
+    })
+
+    await this.prisma.product_skus.upsert({
+      where: {
+        id: '33333333-3333-4333-8333-333333333333',
+      },
+      update: {
+        product_id: product.id,
+        sku_name: '默认规格',
+        price: 8.9,
+        original_price: 9.9,
+        stock: 9999,
+        status: 'enabled',
+      },
+      create: {
+        id: '33333333-3333-4333-8333-333333333333',
+        product_id: product.id,
+        sku_name: '默认规格',
+        price: 8.9,
+        original_price: 9.9,
+        stock: 9999,
+        status: 'enabled',
+      },
+    })
+  }
+
   async getCatalog() {
+    await this.ensureTestCatalog()
+
     const categories = await this.prisma.product_categories.findMany({
       where: {
         status: 'enabled',
@@ -121,8 +150,8 @@ export class StoreService {
       .filter((section) => section.goods.length > 0) as CatalogSection[]
 
     return {
-      items: sections.length ? sections : FALLBACK_CATALOG,
-      source: sections.length ? 'database' : 'fallback',
+      items: sections,
+      source: 'database',
     }
   }
 }

@@ -74,8 +74,9 @@ Page({
           wx.navigateTo({ url: '/pages/profile/profile' })
         }, 400)
         return order
-      } catch (_) {
-        wx.showToast({ title: '提交订单失败', icon: 'none' })
+      } catch (err) {
+        const message = err instanceof Error ? err.message : '提交订单失败'
+        wx.showToast({ title: message.slice(0, 20), icon: 'none' })
       } finally {
         this.setData({ submitting: false })
       }

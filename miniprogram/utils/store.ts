@@ -1,6 +1,5 @@
 const API_BASE_URL = 'http://localhost:3000/api'
 const CART_STORAGE_KEY = 'storeCartDraft'
-const PROFILE_STORAGE_KEY = 'profileCenterState'
 
 export type GoodsTag = 'new' | 'hot' | 'promo' | 'regular'
 
@@ -45,7 +44,20 @@ function request<T>(options: WechatMiniprogram.RequestOption) {
           resolve(res.data as T)
           return
         }
-        reject(new Error(`Request failed with status ${res.statusCode}`))
+        const data = (res.data || {}) as {
+          message?: string | string[]
+          error?: string
+          statusCode?: number
+        }
+        let message = `Request failed with status ${res.statusCode}`
+        if (Array.isArray(data.message) && data.message.length) {
+          message = data.message.join('; ')
+        } else if (typeof data.message === 'string' && data.message.trim()) {
+          message = data.message.trim()
+        } else if (typeof data.error === 'string' && data.error.trim()) {
+          message = data.error.trim()
+        }
+        reject(new Error(message))
       },
       fail: (err) => {
         const detail = typeof err?.errMsg === 'string' ? err.errMsg : 'unknown request error'
@@ -66,7 +78,22 @@ export async function fetchStoreCatalog(): Promise<StoreSection[]> {
 
 export function readCartDraft() {
   try {
-    return wx.getStorageSync(CART_STORAGE_KEY) || null
+    const raw = wx.getStorageSync(CART_STORAGE_KEY) || null
+    if (!raw?.summaryItems || !Array.isArray(raw.summaryItems)) {
+      return raw
+    }
+    return {
+      ...raw,
+      summaryItems: raw.summaryItems.map((item: Partial<CheckoutCartItem>) => ({
+        id: String(item.id || ''),
+        skuId: item.skuId,
+        name: String(item.name || ''),
+        spec: String(item.spec || '默认规格'),
+        count: Number(item.count || 0),
+        price: String(item.price || '¥0'),
+        amount: String(item.amount || '0.00'),
+      })),
+    }
   } catch (_) {
     return null
   }
@@ -88,37 +115,51 @@ export function clearCartDraft() {
   }
 }
 
-function getCurrentUserId() {
-  try {
-    const raw = wx.getStorageSync(PROFILE_STORAGE_KEY)
-    return typeof raw?.userId === 'string' ? raw.userId : ''
-  } catch (_) {
-    return ''
-  }
-}
-
 export async function createStoreOrder(payload: {
   addressId: string
   remark?: string
   items: CheckoutCartItem[]
 }) {
-  const userId = getCurrentUserId()
+  const items = payload.items.map((item) => {
+    const nextItem: {
+      productId: string
+      productName: string
+      skuName: string
+      unitPrice: string
+      quantity: number
+      skuId?: string
+    } = {
+      productId: item.id,
+      productName: item.name,
+      skuName: item.spec || '默认规格',
+      unitPrice: item.price.replace('¥', ''),
+      quantity: item.count,
+    }
+
+    if (item.skuId) {
+      nextItem.skuId = item.skuId
+    }
+
+    return nextItem
+  })
+
+  const data: {
+    addressId: string
+    items: typeof items
+    remark?: string
+  } = {
+    addressId: payload.addressId,
+    items,
+  }
+
+  if (payload.remark?.trim()) {
+    data.remark = payload.remark.trim()
+  }
+
   const res = await request<{ item: { id: string; orderNo: string; status: string } }>({
     url: `${API_BASE_URL}/orders/store`,
     method: 'POST',
-    data: {
-      userId: userId || undefined,
-      addressId: payload.addressId,
-      remark: payload.remark || '',
-      items: payload.items.map((item) => ({
-        productId: item.id,
-        skuId: item.skuId || '',
-        productName: item.name,
-        skuName: item.spec,
-        unitPrice: item.price.replace('¥', ''),
-        quantity: item.count,
-      })),
-    },
+    data,
   })
 
   return res.item

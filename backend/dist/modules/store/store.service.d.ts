@@ -21,6 +21,7 @@ type CatalogSection = {
 export declare class StoreService {
     private readonly prisma;
     constructor(prisma: PrismaService);
+    private ensureTestCatalog;
     getCatalog(): Promise<{
         items: CatalogSection[];
         source: string;

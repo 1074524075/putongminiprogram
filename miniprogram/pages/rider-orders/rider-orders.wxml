@@ -1,0 +1,39 @@
+<navigation-bar title="我的配送单" back="{{true}}" color="#2C2C24" background="#FDFCF8"></navigation-bar>
+<scroll-view class="scrollarea" scroll-y show-scrollbar="{{false}}">
+  <view class="rider-order-page">
+    <view class="rider-order-filters">
+      <view
+        wx:for="{{filters}}"
+        wx:key="id"
+        class="rider-order-filter {{activeFilter === item.id ? 'rider-order-filter--active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onFilterTap"
+      >{{item.name}}</view>
+    </view>
+
+    <view class="rider-order-tip">{{filterTip}}</view>
+
+    <view wx:if="{{hasItems}}" class="rider-order-list">
+      <view
+        wx:for="{{items}}"
+        wx:key="id"
+        class="rider-order-card"
+        data-id="{{item.id}}"
+        data-biz-type="{{item.bizType}}"
+        bindtap="onOrderTap"
+      >
+        <view class="rider-order-card__top">
+          <text class="rider-order-card__title">{{item.title}}</text>
+          <text class="rider-order-card__status">{{item.statusText}}</text>
+        </view>
+        <text class="rider-order-card__meta">订单号：{{item.orderNo}}</text>
+        <text class="rider-order-card__meta">联系电话：{{item.contactPhone || '未填写'}}</text>
+        <text class="rider-order-card__meta">{{item.addressText}}</text>
+        <text wx:if="{{item.statusHint}}" class="rider-order-card__hint">{{item.statusHint}}</text>
+        <text class="rider-order-card__time">{{item.createdAtText}}</text>
+      </view>
+    </view>
+
+    <view wx:else class="rider-order-empty">{{emptyText}}</view>
+  </view>
+</scroll-view>

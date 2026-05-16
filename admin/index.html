@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>噗通管理系统</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="admin-shell">
+      <aside class="sidebar">
+        <div class="brand">噗通管理系统</div>
+        <nav class="nav">
+          <button class="nav-item nav-item--active" data-panel="dashboard">概览</button>
+          <button class="nav-item" data-panel="products">商品管理</button>
+          <button class="nav-item" data-panel="riders">配送员</button>
+          <button class="nav-item" data-panel="inventory">库存流水</button>
+          <button class="nav-item" data-panel="orders">帮买订单</button>
+          <button class="nav-item" data-panel="services">服务订单</button>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1>噗通管理系统</h1>
+            <p>当前直接读取本地后端真实数据，用于本地最小运营联调。</p>
+          </div>
+          <div class="topbar-actions">
+            <span class="auto-refresh-text" id="autoRefreshText">自动刷新已开启 · 3 秒</span>
+            <button class="refresh-button" id="refreshButton" type="button">刷新数据</button>
+          </div>
+        </header>
+
+        <section class="panel panel--active" id="panel-dashboard">
+          <div class="status-bar" id="statusBar">正在等待加载数据</div>
+          <div class="stats" id="dashboardStats">
+          </div>
+          <div class="card table-card">
+            <h2>最近订单</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>订单号</th>
+                  <th>类型</th>
+                  <th>标题</th>
+                  <th>状态</th>
+                  <th>金额</th>
+                  <th>时间</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardRecentOrders"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-products">
+          <div class="card product-form-card">
+            <div class="section-head">
+              <div>
+                <h2>商品编辑</h2>
+                <p>在这里新增商品、维护价格、库存和基础资料。</p>
+              </div>
+              <button class="secondary-button" id="resetProductFormButton" type="button">新建商品</button>
+            </div>
+
+            <form id="productForm" class="product-form">
+              <input type="hidden" id="productId" />
+              <div class="form-grid">
+                <label class="field">
+                  <span>商品名称 <em>*</em></span>
+                  <input id="productName" type="text" placeholder="例如：现切西瓜" required />
+                </label>
+                <label class="field">
+                  <span>商品分类 <em>*</em></span>
+                  <select id="productCategory" required></select>
+                </label>
+                <label class="field">
+                  <span>副标题 <em>选填</em></span>
+                  <input id="productSubtitle" type="text" placeholder="一句简短卖点" />
+                </label>
+                <label class="field">
+                  <span>单位 <em>*</em></span>
+                  <input id="productUnit" type="text" placeholder="份 / 件 / 瓶" required />
+                </label>
+                <label class="field">
+                  <span>封面图链接 <em>*</em></span>
+                  <input id="productCoverUrl" type="text" placeholder="上传后自动回填" required />
+                </label>
+                <label class="field">
+                  <span>排序值 <em>选填</em></span>
+                  <input id="productSortOrder" type="number" min="0" value="0" />
+                </label>
+                <label class="field">
+                  <span>售价 <em>*</em></span>
+                  <input id="productPrice" type="number" min="0.01" step="0.01" placeholder="8.90" required />
+                </label>
+                <label class="field">
+                  <span>原价 <em>选填</em></span>
+                  <input id="productOriginalPrice" type="number" min="0" step="0.01" placeholder="9.90" />
+                </label>
+                <label class="field">
+                  <span>库存 <em>*</em></span>
+                  <input id="productStock" type="number" min="0" step="1" value="0" required />
+                </label>
+              </div>
+              <div class="upload-row">
+                <input id="productImageFile" type="file" accept="image/*" />
+                <button class="secondary-button" id="uploadImageButton" type="button">上传封面图</button>
+              </div>
+              <div class="upload-hint" id="uploadHint">支持本地图片上传，当前先保存到 backend/uploads，后续可切换到 OSS / S3。</div>
+              <div class="upload-url" id="uploadUrlText">当前未生成封面图链接</div>
+              <div class="image-preview" id="imagePreview"></div>
+              <label class="field field--full">
+                <span>商品描述 <em>*</em></span>
+                <textarea id="productDescription" rows="4" placeholder="描述商品规格、产地、口感等" required></textarea>
+              </label>
+
+              <div class="section-head section-head--compact">
+                <div>
+                  <h3>价格与库存</h3>
+                  <p id="defaultSkuHint">当前会根据商品单位自动生成一条默认销售规格。</p>
+                </div>
+              </div>
+
+              <div class="form-result" id="formResult">商品保存后会在这里显示保存结果。</div>
+              <div class="form-actions">
+                <button class="refresh-button" type="submit">保存商品</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>商品管理</h2>
+            <p>可从下方列表选择商品进入编辑，也可直接对上下架状态做切换。</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>商品名</th>
+                  <th>分类</th>
+                  <th>状态</th>
+                  <th>价格</th>
+                  <th>库存</th>
+                  <th>SKU</th>
+                  <th>创建时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="productsTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-riders">
+          <div class="card product-form-card">
+            <div class="section-head">
+              <div>
+                <h2>配送员管理</h2>
+                <p>用于维护配送员资料，并绑定到当前小程序登录用户。</p>
+              </div>
+              <button class="secondary-button" id="resetRiderFormButton" type="button">新建配送员</button>
+            </div>
+
+            <form id="riderForm" class="product-form">
+              <input type="hidden" id="riderId" />
+              <div class="form-grid">
+                <label class="field field--full">
+                  <span>绑定已登录用户 <em>推荐先选</em></span>
+                  <div class="picker-row">
+                    <input id="riderLoginUserKeyword" type="text" placeholder="输入昵称、手机号或 openid 搜索已登录用户" />
+                    <button class="secondary-button" id="searchLoginUsersButton" type="button">搜索用户</button>
+                  </div>
+                </label>
+                <label class="field field--full">
+                  <span>已登录用户列表 <em>选填</em></span>
+                  <select id="riderLoginUserSelect">
+                    <option value="">请选择已登录用户</option>
+                  </select>
+                </label>
+                <div class="picker-summary" id="riderLoginUserSummary">未选择已登录用户，可手动填写配送员资料。</div>
+                <label class="field">
+                  <span>姓名 <em>*</em></span>
+                  <input id="riderName" type="text" placeholder="例如：张三骑手" required />
+                </label>
+                <label class="field">
+                  <span>手机号 <em>*</em></span>
+                  <input id="riderMobile" type="text" placeholder="13800138000" required />
+                </label>
+                <label class="field">
+                  <span>绑定用户 ID <em>自动回填</em></span>
+                  <input id="riderUserId" type="text" placeholder="选择上方用户后自动回填" readonly />
+                </label>
+                <label class="field">
+                  <span>状态 <em>*</em></span>
+                  <select id="riderStatus">
+                    <option value="active">启用</option>
+                    <option value="inactive">停用</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>备注 <em>选填</em></span>
+                  <input id="riderNotes" type="text" placeholder="例如：负责 3 公里内配送" />
+                </label>
+              </div>
+              <div class="form-result" id="riderFormResult">配送员保存后会在这里显示结果。</div>
+              <div class="form-actions">
+                <button class="refresh-button" type="submit">保存配送员</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>配送员列表</h2>
+            <p>后续订单派单会直接使用这里的启用状态配送员。</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>姓名</th>
+                  <th>手机号</th>
+                  <th>绑定用户</th>
+                  <th>状态</th>
+                  <th>最近登录</th>
+                  <th>备注</th>
+                  <th>创建时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="ridersTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-inventory">
+          <div class="card">
+            <h2>库存变更日志</h2>
+            <p>这里会记录支付扣减、退款回补、后台调整等库存变化。</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>商品</th>
+                  <th>规格</th>
+                  <th>变更类型</th>
+                  <th>变化量</th>
+                  <th>调整前</th>
+                  <th>调整后</th>
+                  <th>说明</th>
+                  <th>时间</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryLogsTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-orders">
+          <div class="card">
+            <h2>帮买订单管理</h2>
+            <p>用于查看当前真实帮买订单，并支持本地完成退款回补库存。</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>订单号</th>
+                  <th>用户</th>
+                  <th>标题</th>
+                  <th>配送员</th>
+                  <th>状态</th>
+                  <th>金额</th>
+                  <th>时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="storeOrdersTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-services">
+          <div class="card">
+            <h2>服务订单管理</h2>
+            <p>用于查看当前真实服务订单，并推进服务履约状态。</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>订单号</th>
+                  <th>用户</th>
+                  <th>标题</th>
+                  <th>配送员</th>
+                  <th>电话</th>
+                  <th>状态</th>
+                  <th>金额</th>
+                  <th>时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="serviceOrdersTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="./main.js"></script>
+  </body>
+  </html>

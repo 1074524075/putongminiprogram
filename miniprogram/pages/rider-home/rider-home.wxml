@@ -1,0 +1,24 @@
+<navigation-bar title="配送工作台" back="{{true}}" color="#2C2C24" background="#FDFCF8"></navigation-bar>
+<scroll-view class="scrollarea" scroll-y show-scrollbar="{{false}}">
+  <view class="rider-page">
+    <view class="rider-hero">
+      <text class="rider-hero__title">{{riderName}}</text>
+      <text class="rider-hero__desc">联系电话：{{mobile || '未绑定手机号'}}。这里集中查看分配给你的帮买与服务订单。</text>
+    </view>
+
+    <view class="rider-grid">
+      <view class="rider-card" bindtap="onPendingTap">
+        <text class="rider-card__title">待接单</text>
+        <text class="rider-card__desc">后台已经派给你、等待你确认接单的订单，共 {{pendingCount}} 单</text>
+      </view>
+      <view class="rider-card" bindtap="onProcessingTap">
+        <text class="rider-card__title">进行中</text>
+        <text class="rider-card__desc">你已接单且还在履约中的任务，共 {{processingCount}} 单</text>
+      </view>
+      <view class="rider-card" bindtap="onCompletedTap">
+        <text class="rider-card__title">已完成</text>
+        <text class="rider-card__desc">已送达或已完成的历史任务，共 {{completedCount}} 单</text>
+      </view>
+    </view>
+  </view>
+</scroll-view>

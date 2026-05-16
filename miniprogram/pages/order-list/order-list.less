@@ -1,0 +1,113 @@
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #fdfcf8;
+}
+
+.scrollarea {
+  flex: 1;
+  min-height: 0;
+}
+
+.order-page {
+  padding: 156rpx 24rpx 36rpx;
+}
+
+.order-head {
+  margin-bottom: 20rpx;
+}
+
+.order-head__title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #2c2c24;
+}
+
+.order-head__desc {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #7f7c72;
+}
+
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.order-filters {
+  display: flex;
+  gap: 12rpx;
+  overflow-x: auto;
+  margin-bottom: 18rpx;
+  padding-bottom: 4rpx;
+}
+
+.order-filter {
+  flex-shrink: 0;
+  padding: 12rpx 20rpx;
+  border-radius: 999rpx;
+  background: #f0ece2;
+  color: #6d685d;
+  font-size: 24rpx;
+}
+
+.order-filter--active {
+  background: #2c2c24;
+  color: #fffdf8;
+}
+
+.order-card {
+  padding: 24rpx;
+  border-radius: 28rpx;
+  background: #fefefa;
+  border: 1rpx solid rgba(222, 216, 207, 0.72);
+  box-shadow: 0 8rpx 24rpx -14rpx rgba(93, 112, 82, 0.14);
+}
+
+.order-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.order-card__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2c2c24;
+  line-height: 1.4;
+}
+
+.order-card__status {
+  flex-shrink: 0;
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(93, 112, 82, 0.1);
+  color: #5d7052;
+  font-size: 22rpx;
+}
+
+.order-card__meta,
+.order-card__time {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  color: #7f7c72;
+  line-height: 1.5;
+}
+
+.order-empty {
+  padding: 120rpx 0;
+  text-align: center;
+}
+
+.order-empty__text {
+  font-size: 26rpx;
+  color: #8a877d;
+}

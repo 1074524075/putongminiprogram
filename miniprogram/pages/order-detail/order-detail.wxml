@@ -1,0 +1,71 @@
+<navigation-bar title="订单详情" back="{{true}}" color="#2C2C24" background="#FDFCF8"></navigation-bar>
+<scroll-view class="scrollarea" scroll-y show-scrollbar="{{false}}">
+  <view class="detail-page" wx:if="{{order}}">
+    <view class="detail-card">
+      <view class="detail-card__top">
+        <text class="detail-card__title">{{order.title}}</text>
+        <text class="detail-card__status">{{order.statusText}}</text>
+      </view>
+      <text class="detail-card__meta">订单号：{{order.orderNo}}</text>
+      <text class="detail-card__meta">下单时间：{{order.createdAtText}}</text>
+      <text wx:if="{{order.bizActionText}}" class="detail-card__meta detail-card__meta--strong">{{order.bizActionText}}</text>
+    </view>
+
+    <view class="detail-card">
+      <text class="detail-card__section">配送地址</text>
+      <text class="detail-card__meta">{{order.addressText}}</text>
+    </view>
+
+    <view class="detail-card">
+      <text class="detail-card__section">{{order.bizType === 'service' ? '服务内容' : '商品清单'}}</text>
+      <view class="detail-items">
+        <view wx:for="{{order.items}}" wx:key="id" class="detail-item">
+          <view class="detail-item__main">
+            <text class="detail-item__name">{{item.productName}}</text>
+            <text class="detail-item__meta">{{item.skuName}} · ¥{{item.unitPrice}} × {{item.quantity}}</text>
+          </view>
+          <text class="detail-item__amount">¥{{item.totalAmount}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="detail-card">
+      <text class="detail-card__section">金额信息</text>
+      <text class="detail-card__meta">{{order.bizType === 'service' ? '服务费' : '商品金额'}}：¥{{order.goodsAmount}}</text>
+      <text wx:if="{{order.bizType === 'store'}}" class="detail-card__meta">配送费：¥{{order.deliveryFee}}</text>
+      <text wx:if="{{order.contactPhone}}" class="detail-card__meta">联系电话：{{order.contactPhone}}</text>
+      <text wx:if="{{order.remark}}" class="detail-card__meta">备注：{{order.remark}}</text>
+      <text class="detail-card__total">实付金额：¥{{order.payableAmount}}</text>
+    </view>
+
+    <view wx:if="{{order.refund}}" class="detail-card">
+      <view class="detail-card__top">
+        <text class="detail-card__section">退款状态</text>
+        <text class="detail-card__status detail-card__status--refund">{{order.refund.statusText}}</text>
+      </view>
+      <text class="detail-card__meta">退款单号：{{order.refund.refundNo}}</text>
+      <text class="detail-card__meta">退款金额：¥{{order.refund.refundAmount}}</text>
+      <text wx:if="{{order.refund.reason}}" class="detail-card__meta">退款原因：{{order.refund.reason}}</text>
+      <text wx:if="{{order.refund.appliedAtText}}" class="detail-card__meta">申请时间：{{order.refund.appliedAtText}}</text>
+      <text wx:if="{{order.refund.completedAtText}}" class="detail-card__meta">完成时间：{{order.refund.completedAtText}}</text>
+    </view>
+
+    <view wx:if="{{order.canApplyRefund}}" class="detail-card">
+      <text class="detail-card__section">售后操作</text>
+      <text class="detail-card__meta">当前订单已进入支付后流程，可先提交退款申请，后台审核后完成退款与库存回补。</text>
+      <view class="detail-secondary-btn" bindtap="onApplyRefund">{{refunding ? '提交中...' : '申请退款'}}</view>
+    </view>
+
+    <view wx:if="{{order.canConfirmReceipt}}" class="detail-card">
+      <text class="detail-card__section">收货操作</text>
+      <text class="detail-card__meta">配送员已标记送达，请在确认商品无误后完成收货。</text>
+      <view class="detail-pay-btn" bindtap="onConfirmReceipt">{{confirmingReceipt ? '提交中...' : '确认收货'}}</view>
+    </view>
+
+    <view wx:if="{{order.canMockPay}}" class="detail-card">
+      <text class="detail-card__section">支付操作</text>
+      <text class="detail-card__meta">当前为本地联调模式，可直接进行模拟支付，后续可替换为真实微信支付。</text>
+      <view class="detail-pay-btn" bindtap="onMockPay">{{paying ? '支付处理中...' : '本地模拟支付'}}</view>
+    </view>
+  </view>
+</scroll-view>

@@ -1,0 +1,202 @@
+<navigation-bar title="帮取与跑腿" back="{{true}}" color="#2C2C24" background="#FDFCF8"></navigation-bar>
+<scroll-view class="scrollarea" scroll-y show-scrollbar="{{false}}">
+  <view class="errands">
+    <text class="errands__intro">选择服务类型后，直接在当前页面填写对应信息。</text>
+
+    <view class="service-tabs">
+      <view
+        class="service-tab {{serviceType === 'express' ? 'service-tab--active' : ''}}"
+        data-type="express"
+        bindtap="onTypeChange"
+        role="button"
+        aria-label="切换到帮取快递"
+      >
+        <text class="service-tab__title">帮取快递</text>
+        <text class="service-tab__sub">取件码</text>
+      </view>
+      <view
+        class="service-tab {{serviceType === 'food' ? 'service-tab--active' : ''}}"
+        data-type="food"
+        bindtap="onTypeChange"
+        role="button"
+        aria-label="切换到帮取外卖"
+      >
+        <text class="service-tab__title">帮取外卖</text>
+        <text class="service-tab__sub">放置点</text>
+      </view>
+      <view
+        class="service-tab {{serviceType === 'trash' ? 'service-tab--active' : ''}}"
+        data-type="trash"
+        bindtap="onTypeChange"
+        role="button"
+        aria-label="切换到帮扔垃圾"
+      >
+        <text class="service-tab__title">帮扔垃圾</text>
+        <text class="service-tab__sub">上门时段</text>
+      </view>
+    </view>
+
+    <view class="form-panel">
+      <text class="form-panel__title">{{currentTitle}}</text>
+
+      <view class="field">
+        <text class="field__label">小区地址</text>
+        <textarea
+          class="field__input field__input--area"
+          placeholder="例：阳光花园小区（大门/侧门可进说明）"
+          value="{{form.community}}"
+          data-field="community"
+          bindinput="onFieldInput"
+          maxlength="200"
+        />
+      </view>
+
+      <block wx:if="{{serviceType === 'express'}}">
+        <view class="field">
+          <text class="field__label">楼栋 / 单元 / 门牌</text>
+          <input
+            class="field__input"
+            placeholder="例：12 栋 2 单元 803"
+            value="{{form.building}}"
+            data-field="building"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field__label">驿站或快递柜位置</text>
+          <input
+            class="field__input"
+            placeholder="例：北门菜鸟驿站 / 3 号丰巢柜"
+            value="{{form.pickupPoint}}"
+            data-field="pickupPoint"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field__label">取件码 / 手机尾号</text>
+          <input
+            class="field__input"
+            placeholder="与短信或 App 显示一致"
+            value="{{form.pickupCode}}"
+            data-field="pickupCode"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field__label">备注（选填）</text>
+          <textarea
+            class="field__input field__input--area"
+            placeholder="大件、需签字等特殊说明"
+            value="{{form.remark}}"
+            data-field="remark"
+            bindinput="onFieldInput"
+            maxlength="300"
+          />
+        </view>
+      </block>
+
+      <block wx:if="{{serviceType === 'food'}}">
+        <view class="field">
+          <text class="field__label">楼栋 / 单元 / 楼层</text>
+          <input
+            class="field__input"
+            placeholder="例：6 栋 1 单元 5 楼"
+            value="{{form.building}}"
+            data-field="building"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field__label">外卖放置位置</text>
+          <input
+            class="field__input"
+            placeholder="例：门口鞋柜上 / 物业前台"
+            value="{{form.dropoffHint}}"
+            data-field="dropoffHint"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field__label">平台与订单信息</text>
+          <textarea
+            class="field__input field__input--area"
+            placeholder="例：美团，尾号 8899；或备注骑手可见信息"
+            value="{{form.orderInfo}}"
+            data-field="orderInfo"
+            bindinput="onFieldInput"
+            maxlength="300"
+          />
+        </view>
+        <view class="field">
+          <text class="field__label">补充说明（选填）</text>
+          <textarea
+            class="field__input field__input--area"
+            placeholder="门禁、代收等"
+            value="{{form.remark}}"
+            data-field="remark"
+            bindinput="onFieldInput"
+            maxlength="300"
+          />
+        </view>
+      </block>
+
+      <block wx:if="{{serviceType === 'trash'}}">
+        <view class="field">
+          <text class="field__label">楼栋 / 楼层 / 门牌</text>
+          <input
+            class="field__input"
+            placeholder="例：3 栋 8 楼 02 室"
+            value="{{form.building}}"
+            data-field="building"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field__label">垃圾类型</text>
+          <input
+            class="field__input"
+            placeholder="例：干垃圾 2 袋、湿垃圾 1 袋"
+            value="{{form.trashType}}"
+            data-field="trashType"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field__label">方便上门时段</text>
+          <input
+            class="field__input"
+            placeholder="例：工作日 18:00-20:00"
+            value="{{form.timeSlot}}"
+            data-field="timeSlot"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field__label">投放点说明（选填）</text>
+          <textarea
+            class="field__input field__input--area"
+            placeholder="例：地下车库 B1 垃圾房 / 定时定点桶站"
+            value="{{form.remark}}"
+            data-field="remark"
+            bindinput="onFieldInput"
+            maxlength="300"
+          />
+        </view>
+      </block>
+
+      <view class="field">
+        <text class="field__label">联系电话</text>
+        <input
+          class="field__input"
+          type="number"
+          placeholder="小哥与您联系"
+          value="{{form.contactPhone}}"
+          data-field="contactPhone"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <button class="submit-btn" bindtap="onSubmit">{{submitting ? '提交中...' : '提交需求'}}</button>
+    </view>
+  </view>
+</scroll-view>

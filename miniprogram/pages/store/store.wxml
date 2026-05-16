@@ -1,0 +1,129 @@
+<navigation-bar title="帮买" back="{{true}}" color="#2C2C24" background="#FDFCF8"></navigation-bar>
+<view class="store-page">
+  <view class="store-head">
+    <text class="store-head__title">邻里帮买</text>
+    <text class="store-head__intro">{{pageHint}}</text>
+  </view>
+
+  <view class="store-tools">
+    <input
+      class="store-search"
+      placeholder="搜索商品名、规格或说明"
+      value="{{searchKeyword}}"
+      bindinput="onSearchInput"
+    />
+    <scroll-view class="store-filters" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="store-filters__inner">
+        <view
+          wx:for="{{filters}}"
+          wx:key="id"
+          class="store-filter {{activeFilter === item.id ? 'store-filter--active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onFilterTap"
+        >
+          {{item.name}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="store-section-head">
+    <text class="store-section-head__title">{{currentCategoryName}}</text>
+    <text class="store-section-head__meta">数据库真实商品</text>
+  </view>
+
+  <scroll-view class="store-goods" scroll-y show-scrollbar="{{false}}">
+    <view class="store-goods__inner">
+      <view class="goods-list">
+        <view
+          wx:for="{{goods}}"
+          wx:key="id"
+          wx:for-item="good"
+          class="goods-card"
+          data-id="{{good.id}}"
+          bindtap="onGoodsTap"
+        >
+          <view class="goods-card__media" style="{{good.coverUrl ? '' : 'background: ' + good.cover + ';'}}">
+            <image
+              wx:if="{{good.coverUrl}}"
+              class="goods-card__media-image"
+              src="{{good.coverUrl}}"
+              mode="aspectFill"
+            />
+            <text class="goods-card__badge">{{good.badge}}</text>
+          </view>
+          <view class="goods-card__body">
+            <view class="goods-card__main">
+              <text class="goods-card__name">{{good.name}}</text>
+              <text class="goods-card__meta">{{good.spec}}</text>
+              <text class="goods-card__sub">{{good.desc}}</text>
+            </view>
+            <view class="goods-card__foot">
+              <view class="goods-card__price-block">
+                <text class="goods-card__price">{{good.price}}</text>
+                <text class="goods-card__hint">已含基础代买服务</text>
+              </view>
+              <view class="goods-card__actions">
+                <button
+                  wx:if="{{!good.count}}"
+                  class="goods-card__btn"
+                  size="mini"
+                  data-id="{{good.id}}"
+                  bindtap="onAddCart"
+                  catchtap="onAddCart"
+                >
+                  选购
+                </button>
+                <view wx:else class="goods-stepper">
+                  <view class="goods-stepper__btn" data-id="{{good.id}}" catchtap="onDecrease">-</view>
+                  <text class="goods-stepper__count">{{good.count}}</text>
+                  <view class="goods-stepper__btn" data-id="{{good.id}}" catchtap="onIncrease">+</view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{goods.length === 0}}" class="store-empty">当前筛选条件下暂无真实商品</view>
+    </view>
+  </scroll-view>
+
+  <view class="cart-bar {{totalCount > 0 ? 'cart-bar--active' : ''}}">
+    <view class="cart-bar__main">
+      <text class="cart-bar__title">已选 {{totalCount}} 件</text>
+      <text class="cart-bar__sub">{{cartPreview}}</text>
+    </view>
+    <view class="cart-bar__side">
+      <text class="cart-bar__amount">¥{{totalAmount}}</text>
+      <view class="cart-bar__cta" bindtap="goCheckout">去结算</view>
+    </view>
+  </view>
+
+  <view wx:if="{{detailVisible && detailGoods}}" class="goods-detail-mask" bindtap="onCloseDetail">
+    <view class="goods-detail-sheet" catchtap="noop">
+      <view class="goods-detail__hero" style="{{detailGoods.coverUrl ? '' : 'background: ' + detailGoods.cover + ';'}}">
+        <image
+          wx:if="{{detailGoods.coverUrl}}"
+          class="goods-detail__hero-image"
+          src="{{detailGoods.coverUrl}}"
+          mode="aspectFill"
+        />
+        <view class="goods-detail__close" bindtap="onCloseDetail">×</view>
+      </view>
+      <view class="goods-detail__body">
+        <text class="goods-detail__name">{{detailGoods.name}}</text>
+        <text class="goods-detail__spec">{{detailGoods.spec}}</text>
+        <text class="goods-detail__price">{{detailGoods.price}}</text>
+        <text class="goods-detail__desc">{{detailGoods.desc}}</text>
+      </view>
+      <view class="goods-detail__foot">
+        <view class="goods-detail__stepper" wx:if="{{detailGoods.count}}">
+          <view class="goods-detail__step-btn" bindtap="onDecreaseFromDetail">-</view>
+          <text class="goods-detail__step-count">{{detailGoods.count}}</text>
+          <view class="goods-detail__step-btn" bindtap="onIncreaseFromDetail">+</view>
+        </view>
+        <view wx:else class="goods-detail__cta" bindtap="onAddCartFromDetail">加入清单</view>
+      </view>
+    </view>
+  </view>
+</view>

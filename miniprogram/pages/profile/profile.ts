@@ -86,24 +86,26 @@ Page({
         } catch (_) {
           roleInfo = null
         }
+        const isRider = !!(roleInfo && roleInfo.isRider)
+        const riderName = roleInfo && roleInfo.riderProfile ? roleInfo.riderProfile.name || '' : ''
         this.setData({
           nickName: summary.user.nickname || profile.nickName,
           avatarText: (summary.user.nickname || profile.nickName || '邻').slice(0, 1),
           loginHint: profile.isLoggedIn && profile.loginAt
             ? `微信登录凭证已更新 · ${formatLoginTime(profile.loginAt)}`
             : summary.user.loginHint,
-          stats: summary.stats?.length ? summary.stats : this.data.stats,
+          stats: Array.isArray(summary.stats) && summary.stats.length ? summary.stats : this.data.stats,
           recentOrders: summary.recentOrders || [],
           historyGoods: summary.historyGoods || [],
-          hasRecentOrders: !!summary.recentOrders?.length,
-          hasHistoryGoods: !!summary.historyGoods?.length,
-          isRider: !!roleInfo?.isRider,
-          riderName: roleInfo?.riderProfile?.name || '',
+          hasRecentOrders: Array.isArray(summary.recentOrders) && summary.recentOrders.length > 0,
+          hasHistoryGoods: Array.isArray(summary.historyGoods) && summary.historyGoods.length > 0,
+          isRider,
+          riderName,
           menus: [
             { id: 'm1', title: '我的订单', desc: '查看帮买与服务订单进度', action: 'orders' as MenuAction },
             { id: 'm2', title: '历史购买', desc: '常买商品与近期下单记录', action: 'history' as MenuAction },
             { id: 'm3', title: '收货地址', desc: '修改配送地址与联系人', action: 'address' as MenuAction },
-            ...(roleInfo?.isRider
+            ...(isRider
               ? [{ id: 'm-rider', title: '配送工作台', desc: '查看分配给我的订单与履约任务', action: 'rider' as MenuAction }]
               : []),
             { id: 'm4', title: '优惠与活动', desc: '首单券、满减券、邻里活动', action: 'coupon' as MenuAction },

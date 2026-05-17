@@ -1,4 +1,4 @@
-import { confirmMockPayment, createPayment } from '../../utils/payment'
+import { createPayment, syncPaymentStatus } from '../../utils/payment'
 import { applyOrderRefund, confirmOrderReceipt, fetchOrderDetail, type OrderDetail } from '../../utils/order'
 
 const POLL_INTERVAL = 8000
@@ -50,16 +50,33 @@ Page({
   },
   async onMockPay() {
     const order = this.data.order
-    if (!order || !order.canMockPay) {
+    if (!order || !order.canPay) {
       return
     }
     this.setData({ paying: true })
     try {
       const bizType = order.bizType === 'service' ? 'service_order' : 'store_order'
       const payment = await createPayment(bizType, order.id)
-      await confirmMockPayment(payment.item.id)
+      await new Promise<void>((resolve, reject) => {
+        wx.requestPayment({
+          timeStamp: payment.requestPayment.timeStamp,
+          nonceStr: payment.requestPayment.nonceStr,
+          package: payment.requestPayment.package,
+          signType: payment.requestPayment.signType,
+          paySign: payment.requestPayment.paySign,
+          success: async () => {
+            try {
+              await syncPaymentStatus(payment.item.id)
+              resolve()
+            } catch (error) {
+              reject(error)
+            }
+          },
+          fail: reject,
+        })
+      })
       await this.loadOrder(this.data.orderId as string, this.data.bizType as 'store' | 'service')
-      wx.showToast({ title: '本地支付成功', icon: 'success' })
+      wx.showToast({ title: '支付成功', icon: 'success' })
     } catch (err) {
       const message = err instanceof Error ? err.message : '支付失败'
       wx.showToast({ title: message.slice(0, 20), icon: 'none' })

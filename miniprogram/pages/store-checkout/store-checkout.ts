@@ -21,7 +21,7 @@ Page({
   async loadCheckout() {
       let items: Array<{ id: string; skuId?: string; name: string; spec: string; count: number; price: string; amount: string }> = []
       const saved = readCartDraft()
-      if (saved?.summaryItems) {
+      if (saved && saved.summaryItems) {
         items = saved.summaryItems
       }
       let totalCount = 0
@@ -36,7 +36,7 @@ Page({
       try {
         const address = await fetchDefaultDeliveryAddress()
         addressSummary = formatAddressSummary(address)
-        addressId = address?.id || ''
+        addressId = address && address.id ? address.id : ''
       } catch (_) {
         // ignore
       }

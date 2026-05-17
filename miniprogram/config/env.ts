@@ -14,7 +14,14 @@ function normalizeBaseUrl(value?: string) {
 
 function readAccountEnvVersion() {
   try {
-    return wx.getAccountInfoSync?.()?.miniProgram?.envVersion || 'develop'
+    const getAccountInfoSync = wx.getAccountInfoSync
+    if (typeof getAccountInfoSync !== 'function') {
+      return 'develop'
+    }
+    const accountInfo = getAccountInfoSync()
+    return accountInfo && accountInfo.miniProgram && accountInfo.miniProgram.envVersion
+      ? accountInfo.miniProgram.envVersion
+      : 'develop'
   } catch (_) {
     return 'develop'
   }

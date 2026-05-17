@@ -56,13 +56,13 @@ Page({
       this.setData({
         baseSections,
         sections: cloneSections(baseSections),
-        goods: firstSection?.goods || [],
-        currentCategoryName: firstSection?.name || '真实商品',
-        pageHint: firstSection?.desc || '当前页面只展示已落库的真实商品数据',
+        goods: firstSection ? firstSection.goods : [],
+        currentCategoryName: firstSection ? firstSection.name : '真实商品',
+        pageHint: firstSection ? firstSection.desc : '当前页面只展示已落库的真实商品数据',
       })
       this.restoreCartState()
 
-      const raw = options?.highlight
+      const raw = options ? options.highlight : ''
       if (!raw) {
         return
       }
@@ -82,7 +82,7 @@ Page({
   },
   restoreCartState() {
     const saved = readCartDraft()
-    const countMap = (saved?.items || {}) as Record<string, number>
+    const countMap = ((saved && saved.items) || {}) as Record<string, number>
     const nextSections = (this.data.sections as Section[]).map((section) => ({
       ...section,
       goods: section.goods.map((good) => ({
@@ -151,16 +151,17 @@ Page({
         nextSections.find((section) => section.name === currentCategoryName) ||
         nextSections[0] ||
         null
-      const detailGoodsId = (this.data.detailGoods as Section['goods'][number] | null)?.id || ''
+      const detailGoods = this.data.detailGoods as Section['goods'][number] | null
+      const detailGoodsId = detailGoods ? detailGoods.id : ''
       const nextDetailGoods =
         detailGoodsId && currentSection
           ? currentSection.goods.find((item) => item.id === detailGoodsId) || null
           : null
       this.setData({
         sections: nextSections,
-        goods: currentSection?.goods || [],
-        currentCategoryName: currentSection?.name || '真实商品',
-        pageHint: currentSection?.desc || '当前页面只展示已落库的真实商品数据',
+        goods: currentSection ? currentSection.goods : [],
+        currentCategoryName: currentSection ? currentSection.name : '真实商品',
+        pageHint: currentSection ? currentSection.desc : '当前页面只展示已落库的真实商品数据',
         totalCount,
         totalAmount: totalAmount.toFixed(2),
         cartPreview: selected.length > 2 ? `${cartPreview} 等 ${selected.length} 件商品` : cartPreview,
@@ -196,9 +197,9 @@ Page({
       const currentSection = nextSections[0] || null
       this.setData({
         sections: nextSections,
-        goods: currentSection?.goods || [],
-        currentCategoryName: currentSection?.name || '真实商品',
-        pageHint: currentSection?.desc || '当前筛选条件下暂无真实商品',
+        goods: currentSection ? currentSection.goods : [],
+        currentCategoryName: currentSection ? currentSection.name : '真实商品',
+        pageHint: currentSection ? currentSection.desc : '当前筛选条件下暂无真实商品',
       })
   },
   updateGoodsCount(id: string, delta: number) {

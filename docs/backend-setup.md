@@ -21,14 +21,14 @@
 你后续需要执行：
 
 ```bash
-cd /Users/zhongyike/WeChatProjects/miniprogram-1/backend
+cd /Users/zhongyike/WeChatProjects/putong/backend
 npm install
 ```
 
 或：
 
 ```bash
-cd /Users/zhongyike/WeChatProjects/miniprogram-1/backend
+cd /Users/zhongyike/WeChatProjects/putong/backend
 pnpm install
 ```
 
@@ -64,7 +64,7 @@ pnpm install
 ### 第一步：安装依赖
 
 ```bash
-cd /Users/zhongyike/WeChatProjects/miniprogram-1/backend
+cd /Users/zhongyike/WeChatProjects/putong/backend
 npm install
 ```
 

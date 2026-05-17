@@ -48,7 +48,7 @@ export async function fetchStoreCatalog(): Promise<StoreSection[]> {
 export function readCartDraft() {
   try {
     const raw = wx.getStorageSync(CART_STORAGE_KEY) || null
-    if (!raw?.summaryItems || !Array.isArray(raw.summaryItems)) {
+    if (!raw || !raw.summaryItems || !Array.isArray(raw.summaryItems)) {
       return raw
     }
     return {
@@ -121,8 +121,9 @@ export async function createStoreOrder(payload: {
     items,
   }
 
-  if (payload.remark?.trim()) {
-    data.remark = payload.remark.trim()
+  const remark = typeof payload.remark === 'string' ? payload.remark.trim() : ''
+  if (remark) {
+    data.remark = remark
   }
 
   const res = await request<{ item: { id: string; orderNo: string; status: string } }>({

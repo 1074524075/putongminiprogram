@@ -19,7 +19,9 @@ async function bootstrap() {
     nodeEnv: process.env.NODE_ENV,
   })
 
-  const app = await NestFactory.create(AppModule)
+  const app = await NestFactory.create(AppModule, {
+    rawBody: true,
+  })
 
   app.enableCors({
     origin: true,

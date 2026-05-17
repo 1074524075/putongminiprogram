@@ -12,12 +12,12 @@ export type DeliveryAddress = {
 
 function mapAddress(item: Record<string, unknown>): DeliveryAddress {
   return {
-    id: String(item.id ?? ''),
-    contactName: String(item.contactName ?? ''),
-    phone: String(item.phone ?? ''),
-    region: String(item.region ?? ''),
-    detail: String(item.detail ?? ''),
-    tag: String(item.tag ?? ''),
+    id: String(item.id != null ? item.id : ''),
+    contactName: String(item.contactName != null ? item.contactName : ''),
+    phone: String(item.phone != null ? item.phone : ''),
+    region: String(item.region != null ? item.region : ''),
+    detail: String(item.detail != null ? item.detail : ''),
+    tag: String(item.tag != null ? item.tag : ''),
     isDefault: Boolean(item.isDefault),
   }
 }
@@ -55,7 +55,7 @@ export async function createDeliveryAddress(addr: DeliveryAddress): Promise<Deli
       regionText: addr.region,
       addressDetail: addr.detail,
       tag: addr.tag,
-      isDefault: addr.isDefault ?? false,
+      isDefault: addr.isDefault != null ? addr.isDefault : false,
     },
   })
 
@@ -72,7 +72,7 @@ export async function updateDeliveryAddress(id: string, addr: DeliveryAddress): 
       regionText: addr.region,
       addressDetail: addr.detail,
       tag: addr.tag,
-      isDefault: addr.isDefault ?? false,
+      isDefault: addr.isDefault != null ? addr.isDefault : false,
     },
   })
 

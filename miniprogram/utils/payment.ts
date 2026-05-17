@@ -9,7 +9,14 @@ export async function createPayment(bizType: 'store_order' | 'service_order', bi
       bizOrderId: string
       amount: number
       status: string
-      mockPaySupported: boolean
+      payChannel: string
+    }
+    requestPayment: {
+      timeStamp: string
+      nonceStr: string
+      package: string
+      signType: 'RSA'
+      paySign: string
     }
   }>({
     path: '/payments',
@@ -21,17 +28,21 @@ export async function createPayment(bizType: 'store_order' | 'service_order', bi
   })
 }
 
-export async function confirmMockPayment(paymentId: string) {
+export async function syncPaymentStatus(paymentId: string) {
   return request<{
     item: {
       id: string
+      payNo: string
+      bizType: string
+      bizOrderId: string
+      amount: number
       status: string
-      paidAt: string
       thirdPartyTradeNo: string
+      paidAt: string
     }
   }>({
-    path: `/payments/${encodeURIComponent(paymentId)}/mock-confirm`,
-    method: 'PATCH',
+    path: `/payments/${encodeURIComponent(paymentId)}/sync`,
+    method: 'POST',
     data: {},
   })
 }

@@ -62,10 +62,10 @@
       <view class="detail-pay-btn" bindtap="onConfirmReceipt">{{confirmingReceipt ? '提交中...' : '确认收货'}}</view>
     </view>
 
-    <view wx:if="{{order.canMockPay}}" class="detail-card">
+    <view wx:if="{{order.canPay}}" class="detail-card">
       <text class="detail-card__section">支付操作</text>
-      <text class="detail-card__meta">当前为本地联调模式，可直接进行模拟支付，后续可替换为真实微信支付。</text>
-      <view class="detail-pay-btn" bindtap="onMockPay">{{paying ? '支付处理中...' : '本地模拟支付'}}</view>
+      <text class="detail-card__meta">请使用微信支付完成订单支付。</text>
+      <view class="detail-pay-btn" bindtap="onMockPay">{{paying ? '支付处理中...' : '微信支付'}}</view>
     </view>
   </view>
 </scroll-view>

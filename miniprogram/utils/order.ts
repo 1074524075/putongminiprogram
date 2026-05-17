@@ -30,7 +30,7 @@ export type OrderDetail = {
   addressText: string
   contactPhone: string
   remark: string
-  canMockPay: boolean
+  canPay: boolean
   canConfirmReceipt: boolean
   canApplyRefund: boolean
   bizActionText: string
@@ -121,7 +121,7 @@ function formatRefundStatus(status: string) {
 function normalizeSummary(item: Record<string, unknown>): OrderSummary {
   const createdAt = String(item.createdAt || new Date().toISOString())
   const status = String(item.status || '')
-  const amount = item.payableAmount ?? item.feeAmount ?? 0
+  const amount = item.payableAmount != null ? item.payableAmount : item.feeAmount != null ? item.feeAmount : 0
   return {
     id: String(item.id || ''),
     bizType: item.bizType === 'service' ? 'service' : 'store',
@@ -157,6 +157,7 @@ export async function fetchOrderDetail(id: string, bizType: 'store' | 'service')
   const item = res.item || {}
   const address = (item.address || {}) as Record<string, unknown>
   const rows = Array.isArray(item.items) ? item.items as Array<Record<string, unknown>> : []
+  const firstRow = rows[0] || null
   const createdAt = String(item.createdAt || new Date().toISOString())
   const isService = bizType === 'service'
   const status = String(item.status || '')
@@ -166,7 +167,7 @@ export async function fetchOrderDetail(id: string, bizType: 'store' | 'service')
     id: String(item.id || ''),
     bizType,
     orderNo: String(item.orderNo || ''),
-    title: String(item.title || (rows[0]?.productName ? `帮买 · ${String(rows[0].productName)}` : '订单')),
+    title: String(item.title || (firstRow && firstRow.productName ? `帮买 · ${String(firstRow.productName)}` : '订单')),
     status,
     statusText: formatStatus(status),
     goodsAmount: Number(item.goodsAmount || item.feeAmount || 0),
@@ -174,7 +175,7 @@ export async function fetchOrderDetail(id: string, bizType: 'store' | 'service')
     payableAmount: Number(item.payableAmount || item.feeAmount || 0),
     createdAt,
     createdAtText: String(item.createdAtText || formatDate(createdAt)),
-    canMockPay: status === 'pending_payment',
+    canPay: status === 'pending_payment',
     canConfirmReceipt: !isService && Boolean(item.canConfirmReceipt),
     canApplyRefund: !isService && Boolean(item.canApplyRefund),
     bizActionText: isService

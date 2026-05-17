@@ -20,7 +20,7 @@ type RequestOptions = {
 function getAuthHeader() {
   try {
     const raw = wx.getStorageSync(PROFILE_STORAGE_KEY)
-    const token = typeof raw?.token === 'string' ? raw.token : ''
+    const token = raw && typeof raw.token === 'string' ? raw.token : ''
     return token ? { Authorization: `Bearer ${token}` } : {}
   } catch (_) {
     return {}
@@ -76,7 +76,7 @@ function requestByHttp<T>(options: RequestOptions) {
         reject(new Error(readErrorMessage(res.statusCode, res.data)))
       },
       fail: (err) => {
-        reject(new Error(typeof err?.errMsg === 'string' ? err.errMsg : 'unknown request error'))
+        reject(new Error(err && typeof err.errMsg === 'string' ? err.errMsg : 'unknown request error'))
       },
     })
   })
@@ -106,15 +106,15 @@ function requestByCloud<T>(options: RequestOptions) {
         service,
       },
       success: (res) => {
-        const statusCode = Number(res?.statusCode || 0)
+        const statusCode = Number((res && res.statusCode) || 0)
         if (statusCode >= 200 && statusCode < 300) {
-          resolve((res?.data || {}) as T)
+          resolve((((res && res.data) || {}) as T))
           return
         }
-        reject(new Error(readErrorMessage(statusCode || 500, res?.data)))
+        reject(new Error(readErrorMessage(statusCode || 500, res && res.data)))
       },
       fail: (err) => {
-        reject(new Error(typeof err?.errMsg === 'string' ? err.errMsg : 'cloud call failed'))
+        reject(new Error(err && typeof err.errMsg === 'string' ? err.errMsg : 'cloud call failed'))
       },
     })
   })

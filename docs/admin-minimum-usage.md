@@ -18,7 +18,7 @@
 1. 启动后端：
 
 ```bash
-cd /Users/zhongyike/WeChatProjects/miniprogram-1/backend
+cd /Users/zhongyike/WeChatProjects/putong/backend
 npm run start:dev
 ```
 
